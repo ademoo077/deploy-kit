@@ -1,0 +1,2 @@
+# /home/deploy/.ssh/authorized_keys — UNE clé par environnement, liée à l'IP de la CI, sans shell ni forwarding
+restrict,from="10.10.50.10",command="sudo /usr/local/bin/deploy-wrapper" ssh-ed25519 AAAA...CLE_PUBLIQUE_CI... woodpecker-prod

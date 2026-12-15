@@ -1,0 +1,3 @@
+# /etc/sudoers.d/deploy  (vérifier avec: visudo -cf /etc/sudoers.d/deploy)
+Defaults:deploy env_keep += "SSH_ORIGINAL_COMMAND"
+deploy ALL=(root) NOPASSWD: /usr/local/bin/deploy-wrapper

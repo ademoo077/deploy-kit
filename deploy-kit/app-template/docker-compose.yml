@@ -1,0 +1,44 @@
+# deploy/docker-compose.yml — modèle de plateforme.
+# Remplacer MYAPP par le nom déclaré (new-app.sh) et 3101 par le port attribué par la sécurité.
+services:
+  app:
+    image: wilaya/MYAPP:${TAG}
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: [/tmp]
+    mem_limit: 512m
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgres://app:${POSTGRES_PASSWORD}@db:5432/app
+    ports: ["127.0.0.1:3101:3000"]
+    networks: [front, back]
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    env_file: .env
+    environment: { POSTGRES_DB: app, POSTGRES_USER: app }
+    mem_limit: 512m
+    volumes: [pgdata:/var/lib/postgresql/data]
+    networks: [back]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+networks:
+  front: { driver: bridge }
+  back:  { driver: bridge, internal: true }
+volumes:
+  pgdata: {}

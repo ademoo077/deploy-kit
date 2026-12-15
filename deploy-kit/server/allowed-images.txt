@@ -1,0 +1,5 @@
+# /etc/deploy/allowed-images.txt — images tierces autorisées (motifs). Tout ajout = revue par la sécurité.
+postgres:16*
+postgres:17*
+redis:7*
+mariadb:11*
